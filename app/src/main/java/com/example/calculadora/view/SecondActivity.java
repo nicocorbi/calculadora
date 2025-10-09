@@ -1,6 +1,8 @@
 package com.example.calculadora.view;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,8 +20,7 @@ import com.example.calculadora.controller.controlador;
 
 public class SecondActivity extends AppCompatActivity {
 
-
-    private controlador loginModel;
+    private controlador loginController; // Cambiado de 'loginModel' a 'loginController' para mayor claridad
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,7 +33,7 @@ public class SecondActivity extends AppCompatActivity {
             return insets;
         });
 
-        loginModel = new controlador();
+        loginController = new controlador();
 
         EditText userNameEditText = findViewById(R.id.userName);
         EditText passwordEditText = findViewById(R.id.TextPassword);
@@ -44,42 +45,45 @@ public class SecondActivity extends AppCompatActivity {
                 String usuario = userNameEditText.getText().toString().trim();
                 String password = passwordEditText.getText().toString().trim();
 
-                if (usuario.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(SecondActivity.this, " rellena los campos perro", Toast.LENGTH_SHORT).show();
+
+                if (usuario.isEmpty()) {
+                    Toast.makeText(SecondActivity.this, "rellena los campos perro", Toast.LENGTH_SHORT).show();
+                    userNameEditText.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
                     return;
+                } else {
+                    userNameEditText.setBackgroundTintList(ColorStateList.valueOf(Color.GREEN));
                 }
 
-                if (!isAlphanumeric(usuario) || !isAlphanumeric(password)) {
-                    Toast.makeText(SecondActivity.this, "El usuario y la contra solo pueden contener letras y números", Toast.LENGTH_SHORT).show();
+                if (password.isEmpty()) {
+                    Toast.makeText(SecondActivity.this, "rellena los campos perro", Toast.LENGTH_SHORT).show();
+                    passwordEditText.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
+                    return;
+                } else {
+                    passwordEditText.setBackgroundTintList(ColorStateList.valueOf(Color.GREEN));
+                }
+
+                if (!isAlphanumeric(usuario)) {
+                    Toast.makeText(SecondActivity.this, "El usuario solo puede contener letras y números", Toast.LENGTH_SHORT).show();
+                    userNameEditText.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
+                    return;
+                }
+                if (!isAlphanumeric(password)) {
+                    Toast.makeText(SecondActivity.this, "La contra solo puede contener letras y números", Toast.LENGTH_SHORT).show();
+                    passwordEditText.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
                     return;
                 }
 
                 if (password.length() < 4 || password.length() > 10) {
                     Toast.makeText(SecondActivity.this, "La contra debe tener entre 4 y 10 caracteres", Toast.LENGTH_SHORT).show();
+                    passwordEditText.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
                     return;
                 }
-                int claveCesar = 3;
-
-                String passwordEncriptada = loginModel.encriptarCesar(password, claveCesar);
 
 
-
-                Toast.makeText(SecondActivity.this, "¡Bienvenido " + usuario + "!", Toast.LENGTH_SHORT).show();
-
-                Toast.makeText(SecondActivity.this, "Pass encriptada: " + passwordEncriptada, Toast.LENGTH_LONG).show();
-
-                Bundle data = new Bundle();
-                data.putString("userName", usuario);
-
-                data.putString("password", passwordEncriptada);
-
-                Intent intent = new Intent(SecondActivity.this, TercerActivity.class);
-                intent.putExtras(data);
-                startActivity(intent);
+                Test(usuario, password);
             }
 
             private boolean isAlphanumeric(String texto) {
-
                 for (char c : texto.toCharArray()) {
                     if (!Character.isLetterOrDigit(c)) {
                         return false;
@@ -89,14 +93,27 @@ public class SecondActivity extends AppCompatActivity {
             }
         });
     }
+
+    /**
+     * Encripta la contraseña, muestra los Toasts de bienvenida y envía los datos
+     * a la TercerActivity.
+     * @param user El nombre de usuario.
+     * @param pass La contraseña sin encriptar.
+     */
+    void Test(String user, String pass) {
+        int claveCesar = 3;
+        String passwordEncriptada = loginController.encriptarCesar(pass, claveCesar);
+
+        Toast.makeText(SecondActivity.this, "¡Bienvenido " + user + "!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(SecondActivity.this, "Pass encriptada: " + passwordEncriptada, Toast.LENGTH_LONG).show();
+
+        Bundle data = new Bundle();
+        data.putString("userName", user);
+        data.putString("password", passwordEncriptada);
+
+        Intent intent = new Intent(SecondActivity.this, TercerActivity.class);
+        intent.putExtras(data);
+        startActivity(intent);
+    }
 }
 
-
-// que el login que tenemos creado solo acepte letras y numeros. nada de simbolos ni caracteres extraños o emojis
-        // la contraseña debe contener entre 4 y 10 caracteres.
-        // la contraseña debe ser encriptada en la clase modelo con un cifrado a elegir por el desarrollador(Cesar, asscii...)
-        // de forma automatica(esto se debe hacer en el controlador)
-        // A.toChartArray
-
-// cambiar modelo a controlador
-// no instanciar el "modelo"(login)
